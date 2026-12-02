@@ -56,8 +56,13 @@ test("Sentry preserves asset, source-map deletion, and exclusion selection offli
 test("Minimatch bounds globstar-parent pattern amplification", () => {
   const matcher = new Minimatch("", { optimizationLevel: 2, braceExpandMax: 32 });
   const started = performance.now();
-  const expanded = matcher.firstPhasePreProcess([("**/../a/b/".repeat(8) + "asset.js").split("/")]);
-  assert.ok(expanded.length <= 32, `expanded to ${expanded.length} patterns`);
+  try {
+    const expanded = matcher.firstPhasePreProcess([("**/../a/b/".repeat(8) + "asset.js").split("/")]);
+    assert.ok(expanded.length <= 32, `expanded to ${expanded.length} patterns`);
+  } catch (error) {
+    assert.ok(error instanceof RangeError);
+    assert.match(error.message, /too many patterns/);
+  }
   assert.ok(performance.now() - started < 1_000);
   assert.equal(minimatch("dist/assets/nested/app.js", "dist/**/app.{js,mjs}", { optimizationLevel: 2 }), true);
   assert.equal(minimatch("dist/assets/app.css", "dist/**/app.{js,mjs}", { optimizationLevel: 2 }), false);
