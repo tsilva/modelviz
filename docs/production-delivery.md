@@ -29,3 +29,11 @@ Production delivery classifies public settings through the pinned `configNames` 
 Use **Actions → Production delivery → Run workflow → main** with **stage_prebuilt** selected to build and verify a Vercel deployment while production domains keep serving the live release. Leave the option clear for a production delivery.
 
 Infisical Production owns the Sentry upload token. The build job uses the encrypted `SENTRY_AUTH_TOKEN` copy in the GitHub Production environment and confirms the source-map upload before deployment. Production runtime sync skips this build-only key. Refresh that copy after rotating the source token, then rerun delivery.
+
+## Testing the trusted Sentry uploader
+
+Use **Actions → Production delivery → Run workflow → main** and select
+**sentry_upload_canary** after CI passes on the current main commit. This run
+uses the existing Infisical OIDC reader to upload a synthetic source map to the
+ModelViz project in Sentry. The canary itself skips runtime sync, build and
+deployment. Check the logged Debug ID in Sentry's **Artifact Bundles** tab.
