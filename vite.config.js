@@ -55,33 +55,21 @@ function localModelEndpoint() {
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const handoffSourceMaps = command === "build" && env.SENTRY_MAP_HANDOFF === "true";
-  const releaseName = handoffSourceMaps
-    ? env.VERCEL_GIT_COMMIT_SHA
-    : env.SENTRY_RELEASE || env.VITE_SENTRY_RELEASE || getGitSha();
+  const releaseName = env.SENTRY_RELEASE || env.VITE_SENTRY_RELEASE || getGitSha();
   const sentryOrg = env.SENTRY_ORG || "tsilva";
   const sentryProject = env.SENTRY_PROJECT || "modelviz";
   const isHostedBuild = process.env.VERCEL === "1" && Boolean(process.env.VERCEL_DEPLOYMENT_ID);
-  const uploadSourceMaps = command === "build" && isHostedBuild && !handoffSourceMaps && Boolean(env.SENTRY_AUTH_TOKEN);
-  if (handoffSourceMaps && (!env.VITE_SENTRY_DSN || !releaseName)) {
-    throw new Error("Missing public Sentry DSN or release for encrypted source-map handoff.");
-  }
+  const uploadSourceMaps = command === "build" && isHostedBuild && Boolean(env.SENTRY_AUTH_TOKEN);
 
   return {
     define: {
       "import.meta.env.VITE_SENTRY_RELEASE": JSON.stringify(releaseName)
     },
     build: {
-      sourcemap: handoffSourceMaps || uploadSourceMaps ? "hidden" : false
+      sourcemap: uploadSourceMaps ? "hidden" : false
     },
     plugins: [
       localModelEndpoint(),
-      handoffSourceMaps &&
-        sentryVitePlugin({
-          telemetry: false,
-          release: { name: releaseName, inject: false, create: false, finalize: false, setCommits: false },
-          sourcemaps: { disable: "disable-upload" }
-        }),
       uploadSourceMaps &&
         sentryVitePlugin({
           authToken: env.SENTRY_AUTH_TOKEN,
