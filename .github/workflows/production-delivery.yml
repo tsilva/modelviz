@@ -71,6 +71,10 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
   publish:
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
     needs: deliver
     if: >-
       github.ref == 'refs/heads/main' &&
@@ -84,7 +88,7 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))
-    uses: tsilva/.github/.github/workflows/production-sentry-prebuilt.yml@main
+    uses: tsilva/.github/.github/workflows/production-sentry-fleet-prebuilt.yml@d8ea0fc593ee620bda1b84a07ab70ce622a2d045
     with:
       project_id: prj_Sy4GGWi85T3HvrFY4f2I6NyQ1Bia
       project_name: modelviz
@@ -93,4 +97,3 @@ jobs:
       promote: ${{ !inputs.stage_prebuilt }}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
