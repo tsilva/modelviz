@@ -21,7 +21,7 @@ const { Minimatch, minimatch } = globRequire("minimatch");
 
 test("Sentry resolves the reviewed glob dependency graph", () => {
   assert.equal(sentryRequire("glob/package.json").version, "14.0.6");
-  assert.equal(globRequire("minimatch/package.json").version, "11.0.8");
+  assert.equal(globRequire("minimatch/package.json").version, "11.0.10");
   assert.equal(globRequire("path-scurry/package.json").version, "3.0.0");
   const matcherRequire = createRequire(globRequire.resolve("minimatch"));
   assert.equal(matcherRequire("@isaacs/nonrecursive-glob-match/package.json").version, "1.1.0");
