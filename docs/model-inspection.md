@@ -10,7 +10,7 @@ pnpm build    # bundle and prerender the default workspace
 pnpm preview  # preview the production bundle locally
 ```
 
-Dependency installation retains the seven-day release quarantine, blocks exotic
+Dependency installation retains the 24-hour release quarantine, blocks exotic
 subdependencies, and disables lifecycle scripts. Exact security exceptions pin
 `source-map-js@1.2.2` and the reviewed Sentry build-tool chain: `glob@14.0.2`,
 `minimatch@11.0.1`, `path-scurry@3.0.0`, and
