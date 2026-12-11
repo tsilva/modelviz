@@ -37,3 +37,12 @@ Use **Actions → Production delivery → Run workflow → main** and select
 uses the existing Infisical OIDC reader to upload a synthetic source map to the
 ModelViz project in Sentry. The canary itself skips runtime sync, build and
 deployment. Check the logged Debug ID in Sentry's **Artifact Bundles** tab.
+
+## Documentation-only changes
+
+CI still runs on `main`. Before automatic delivery, GitHub compares the candidate
+with the previous successful automatic run. Changes confined to Markdown under
+`docs/` and the root documentation files listed in the workflow skip deployment.
+The check considers both names of a renamed file. Mixed changes, missing history,
+divergent commits and comparisons of 300 or more files follow normal delivery.
+Manual and secret-change dispatches still require successful CI and bypass this filter.
