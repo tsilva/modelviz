@@ -124,9 +124,9 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/production-runtime-sync.yml@a160737d516e003eb882635058702e6ee89abce1
-    secrets:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
+    with:
+      operation: sync
 
   publish:
     permissions:
@@ -146,12 +146,10 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))
-    uses: tsilva/.github/.github/workflows/production-sentry-fleet-prebuilt.yml@f201aa52fd38341a442cfd57744129c4dfc2114e
+    uses: tsilva/.github/.github/workflows/broker-sentry.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
     with:
       project_id: prj_Sy4GGWi85T3HvrFY4f2I6NyQ1Bia
       project_name: modelviz
       production_domains: '["modelviz.tsilva.eu"]'
       public_environment: '["SENTRY_ORG","SENTRY_PROJECT","VITE_SENTRY_DSN"]'
       promote: ${{ !inputs.stage_prebuilt }}
-    secrets:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
