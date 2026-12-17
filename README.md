@@ -6,29 +6,15 @@
   <!-- repo-tagline:end -->
 </p>
 
-ModelViz turns an ONNX file into an interactive graph. It parses model bytes
-in your browser and groups related operators into architecture blocks.
+ModelViz turns an ONNX file into an interactive graph. It parses the file in your browser and groups operators into architecture blocks.
 
 ## Try it
 
-Open [ModelViz](https://modelviz.tsilva.eu/) to inspect the included
-DistilGPT2 example. In **Split** view, select an architecture block to
-highlight the raw operators it contains. The inspector shows tensor metadata
-and the evidence for inferred groups. You can also open an ONNX file from
-disk or use the model browser.
+[Open ModelViz](https://modelviz.tsilva.eu/) with the included DistilGPT2 example. In **Split** view, select an architecture block. The matching ONNX operators light up, and the inspector shows tensor metadata and the evidence for the grouping.
 
-## Run locally
+Select an operator to trace it back to its block. To inspect your own model, open an ONNX file from disk or use the model browser.
 
-```bash
-git clone https://github.com/tsilva/modelviz.git
-cd modelviz
-pnpm install --frozen-lockfile
-pnpm dev --port auto
-```
-
-Open the printed local URL. See the [inspection guide](docs/model-inspection.md)
-for mapping limits, example assets, and development checks, or
-[production delivery](docs/production-delivery.md) for deployment.
+[How ModelViz infers groups](docs/model-inspection.md#architecture-mapping) · [Local setup and checks](docs/model-inspection.md#commands) · [Production delivery](docs/production-delivery.md)
 
 ## License
 

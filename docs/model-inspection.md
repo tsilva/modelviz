@@ -2,8 +2,20 @@
 
 ## Commands
 
+Use the pnpm version pinned in `package.json`.
+
 ```bash
-pnpm dev      # start the local Vite dev server
+git clone https://github.com/tsilva/modelviz.git
+cd modelviz
+pnpm install --frozen-lockfile
+pnpm dev --port auto
+```
+
+Open the printed local URL.
+
+Run these checks from the checkout root.
+
+```bash
 pnpm audit --audit-level low  # audit the complete dependency graph
 pnpm test     # run architecture mapping and dependency security regressions
 pnpm build    # bundle and prerender the default workspace
@@ -18,7 +30,7 @@ subdependencies, and disables lifecycle scripts. Exact security exceptions pin
 Sentry's dependency graph because its declared glob range still selects a
 vulnerable release. Revisit them when Sentry adopts the fixed range.
 
-Local builds skip Sentry source-map uploads. Hosted Vercel builds handle uploads.
+Local builds skip Sentry source-map uploads. The hosted delivery workflow handles uploads.
 
 `pnpm test` checks Sentry's installed offline asset and source-map selection,
 exclusions, pattern amplification limits, and cancellation without uploading files.
