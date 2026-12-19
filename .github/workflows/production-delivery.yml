@@ -124,9 +124,18 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@7ecf2d497ee1b993c081c85fd1d7f5cafaa22e97
     with:
       operation: sync
+
+  cache:
+    needs: secrets
+    if: ${{ !inputs.stage_prebuilt }}
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@7ecf2d497ee1b993c081c85fd1d7f5cafaa22e97
 
   publish:
     permissions:
@@ -146,10 +155,14 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))
-    uses: tsilva/.github/.github/workflows/broker-sentry.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
+    uses: tsilva/.github/.github/workflows/modelviz.yml@7ecf2d497ee1b993c081c85fd1d7f5cafaa22e97
     with:
-      project_id: prj_Sy4GGWi85T3HvrFY4f2I6NyQ1Bia
-      project_name: modelviz
-      production_domains: '["modelviz.tsilva.eu"]'
-      public_environment: '["SENTRY_ORG","SENTRY_PROJECT","VITE_SENTRY_DSN"]'
-      promote: ${{ !inputs.stage_prebuilt }}
+      stage-only: ${{ inputs.stage_prebuilt == true }}
+
+  invalidate:
+    needs: publish
+    if: ${{ !inputs.stage_prebuilt }}
+    permissions:
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@7ecf2d497ee1b993c081c85fd1d7f5cafaa22e97

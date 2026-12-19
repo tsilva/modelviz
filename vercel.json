@@ -13,6 +13,10 @@
         {
           "key": "Cloudflare-CDN-Cache-Control",
           "value": "public, max-age=86400"
+        },
+        {
+          "key": "Link",
+          "value": "<https://assets-modelviz.tsilva.eu>; rel=preconnect; crossorigin"
         }
       ]
     }

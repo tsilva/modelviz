@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CircuitBoard, DownloadCloud, ExternalLink, FileUp, Globe2, Search, ShieldCheck, X } from "lucide-react";
 import MappingWorkspace from "./components/MappingWorkspace.jsx";
 import { createEmptyModelView, createModelViewFromOnnx } from "./lib/modelView.js";
-import { DEFAULT_MODEL } from "./lib/defaultModel.js";
+import { DEFAULT_MODEL, publicAsset } from "./lib/defaultModel.js";
 import { assessRemoteModelFit, createRemoteModelFromUrl, formatBytes, getBrowserFitContext, searchWebOnnxModels } from "./lib/webModelBrowser.js";
 const initialLoadProgress = remoteModel => ({
   state: "loading",
@@ -235,7 +235,7 @@ function App({ initialModelView } = {}) {
   return <main className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <img className="modelviz-icon" src="/brand/modelviz-header-96.png" width="34" height="34" alt="" />
+          <img className="modelviz-icon" src={publicAsset("logo", "/brand/modelviz-header-96.png")} width="34" height="34" alt="" />
           <div>
             <strong>ModelViz</strong>
             <span>ONNX architecture explorer</span>
