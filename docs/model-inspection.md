@@ -55,19 +55,37 @@ The public homepage at [https://modelviz.tsilva.eu/](https://modelviz.tsilva.eu/
 
 ## Architecture mapping
 
-The linked split view connects architecture groups to the actual ONNX operators
-and tensors that implement them. Select a block to highlight and frame its source
+Every model opens in **Architecture**. Choose **Split** to see the raw ONNX
+graph alongside the architecture, or **Raw** to see just the operators.
+In **Split**, select a block to highlight and frame its source
 operators, or select an operator to find its currently visible architecture group.
 The dashed cross-pane link represents that selection, not a tensor connection.
 
-- Expand recognized groups into primitives. The Architecture panel provides the
-  same hierarchy and lets you collapse groups again.
-- Use **Selected group only** to isolate its raw subgraph. Raw, Clean, and Split
-  views all support panning, zoom, fit, and selection framing.
-- The bottom inspector shows recognition evidence, contributing raw nodes,
-  boundary tensors, parameters, recorded shapes, and selected operator attributes.
-- Clean edges are derived from tensors crossing group boundaries. Unrecognized
-  operators stay visible as exact primitives.
+- The bundled DistilGPT2 example opens on **Block 0 → Attention**. Its compact
+  architecture shows the main path and residual connections. An arrow can span
+  several operators. Turn off **Compact** in the Architecture
+  header to see every group and its direct tensor connections. Other models
+  open with the full architecture.
+- Select the model name for file details and the architecture navigator. Expand groups with
+  their chevrons to inspect individual operators. Expanding a group below a
+  block switches the example to the full architecture.
+- Toggle **Selected only** in the raw graph header to switch between the
+  isolated operators and the whole model. Search looks across the whole model.
+  Clear the search to return to the previous filter.
+- Searching for operators or selecting one in the inspector opens **Split**
+  from **Architecture**. Returning to **Architecture** closes the search.
+- All three views support panning, zoom, fit, and selection
+  framing. Open the percentage menu in either pane for its view controls.
+  Long connections are dimmed in dense graphs. Select an operator to highlight
+  its direct connections.
+- The inspector starts closed. Select a block or raw operator to open its details
+  on the right or below the graph on narrow screens. Use the chevrons to expand
+  or collapse blocks without opening the inspector. Close it with **×** to
+  restore the full canvas.
+  Expand **Operators**, **Inputs**, **Outputs**, or **Parameters** to inspect
+  a group. Select an operator on the graph or in the list to see its inputs,
+  outputs, recorded shapes and attributes. Use the parent name to return to
+  the group.
 
 Recognition currently supports connected attention (`MatMul → Softmax → MatMul`
 with projection/layout helpers), constant-weight dense and feed-forward patterns,

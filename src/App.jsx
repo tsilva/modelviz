@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CircuitBoard, DownloadCloud, ExternalLink, FileUp, Globe2, Search, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, CircuitBoard, DownloadCloud, ExternalLink, FileUp, FolderOpen, Globe2, ShieldCheck, X } from "lucide-react";
 import MappingWorkspace from "./components/MappingWorkspace.jsx";
 import { createEmptyModelView, createModelViewFromOnnx } from "./lib/modelView.js";
 import { DEFAULT_MODEL, publicAsset } from "./lib/defaultModel.js";
@@ -232,34 +232,22 @@ function App({ initialModelView } = {}) {
     if (!initialModelView) loadRemoteModel(DEFAULT_MODEL);
     return () => modelLoadAbortRef.current?.abort();
   }, []);
+  const fileActions = <div className="file-actions">
+    <div className="brand">
+      <img src={publicAsset("logo", "/brand/modelviz-header-96.png")} width="36" height="36" alt="" />
+      <strong>ModelViz</strong>
+    </div>
+    <button className="open-file" aria-label="Open ONNX" onClick={() => inputRef.current?.click()}>
+      <FolderOpen size={20} /><span>Open ONNX</span>
+    </button>
+    <button aria-label="Browse web" title="Browse web" onClick={openModelBrowser}><Globe2 size={20} /></button>
+    <input ref={inputRef} type="file" accept=".onnx" hidden onChange={openFile} />
+  </div>;
   return <main className="app-shell">
-      <header className="topbar">
-        <div className="brand">
-          <img className="modelviz-icon" src={publicAsset("logo", "/brand/modelviz-header-96.png")} width="34" height="34" alt="" />
-          <div>
-            <strong>ModelViz</strong>
-            <span>ONNX architecture explorer</span>
-          </div>
-        </div>
-        <span className="loaded-file" title={modelView.model.fileName}>{hasModel ? modelView.model.fileName : "ONNX architecture explorer"}</span>
-        <button className="primary" onClick={() => inputRef.current?.click()}>
-          <FileUp size={16} />
-          Open ONNX
-        </button>
-        <button className="secondary-topbar" onClick={openModelBrowser}>
-          <Globe2 size={16} />
-          Browse web
-        </button>
-        <input ref={inputRef} type="file" accept=".onnx" hidden onChange={openFile} />
-        <label className="search-box">
-          <Search size={15} />
-          <input value={query} onChange={event => setQuery(event.target.value)} placeholder={hasModel ? "Search raw ops, tensors, groups" : "Load a model before searching"} disabled={!hasModel} />
-        </label>
-        <div className="status-pill"><ShieldCheck size={14} /> {hasModel ? "Parsed in browser" : "Local browser parser"}</div>
-      </header>
+      {!hasModel && <header className="topbar">{fileActions}</header>}
       {loadStatus.state === "error" && <div className="model-load-error" role="alert"><AlertTriangle size={16} />{loadStatus.message}</div>}
       {loadStatus.state === "loading" && !loadProgress && <div className="model-load-message" role="status">{loadStatus.message}</div>}
-      {hasModel ? <MappingWorkspace key={modelRevision} modelView={modelView} query={query} /> : <section className="model-welcome">
+      {hasModel ? <MappingWorkspace key={modelRevision} modelView={modelView} query={query} setQuery={setQuery} fileActions={fileActions} /> : <section className="model-welcome">
         <div className="welcome-illustration"><CircuitBoard size={48} /></div>
         <span className="welcome-eyebrow">FROM ARCHITECTURE TO OPERATORS</span>
         <h1>See how your model fits together.</h1>

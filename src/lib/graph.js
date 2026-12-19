@@ -115,7 +115,7 @@ export function deriveGroupEdges(groups, index) {
 }
 
 // Layered DAG layout with a bounded number of columns; long graphs scroll vertically.
-export function layoutGraph(nodes, edges) {
+export function layoutGraph(nodes, edges, { raw = false, compact = false, sections = [], viewportWidth = 640, viewportHeight = 900 } = {}) {
   const ids = new Set(nodes.map(node => node.id));
   const next = new Map(nodes.map(node => [node.id, []]));
   const incoming = new Map(nodes.map(node => [node.id, 0]));
@@ -129,13 +129,37 @@ export function layoutGraph(nodes, edges) {
     incoming.set(edge.to, incoming.get(edge.to) + 1);
   }
   const queue = nodes.filter(node => incoming.get(node.id) === 0).map(node => node.id);
-  for (let i = 0; i < queue.length; i += 1) {
+  // Group boundaries can introduce cycles even in an acyclic ONNX graph.
+  // Break ties in export order for layout only, retaining the return edges.
+  const scheduled = new Set(queue);
+  let fallback = 0;
+  for (let i = 0; i < ids.size; i++) {
+    if (i === queue.length) {
+      while (scheduled.has(nodes[fallback].id)) fallback++;
+      scheduled.add(nodes[fallback].id);
+      queue.push(nodes[fallback].id);
+    }
     const id = queue[i];
     for (const to of next.get(id)) {
+      if (scheduled.has(to)) continue;
       rank.set(to, Math.max(rank.get(to), rank.get(id) + 1));
       incoming.set(to, incoming.get(to) - 1);
-      if (incoming.get(to) === 0) queue.push(to);
+      if (incoming.get(to) === 0) {
+        queue.push(to);
+        scheduled.add(to);
+      }
     }
+  }
+  // Sink auxiliary branches toward their first consumer. Reverse topological
+  // order keeps every dependency above its uses, including shared constants.
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  for (let i = queue.length - 1; i >= 0; i--) {
+    const id = queue[i];
+    const node = byId.get(id);
+    const targets = next.get(id);
+    if (!targets.length || !(node.kind === "support" || ["Constant", "Shape"].includes(node.opType))) continue;
+    const latest = targets.reduce((min, to) => Math.min(min, rank.get(to)), Infinity) - 1;
+    if (latest > rank.get(id)) rank.set(id, latest);
   }
   const rows = new Map();
   for (const node of nodes) {
@@ -143,32 +167,72 @@ export function layoutGraph(nodes, edges) {
     if (!rows.has(row)) rows.set(row, []);
     rows.get(row).push(node);
   }
-  const columns = Math.max(1, Math.min(5, Math.max(0, ...[...rows.values()].map(row => row.length))));
-  const width = Math.max(480, columns * 218 + 80);
-  let y = 100;
+  const narrow = raw && viewportWidth < 490;
+  const short = raw && viewportHeight < 740;
+  const gap = raw ? (narrow ? 138 : 176) : 250;
+  const maxColumns = Math.max(3, Math.min(5, Math.floor(viewportWidth / gap)));
+  const columns = [...rows.values()].reduce((max, row) => Math.max(max, Math.min(maxColumns, row.length)), 1);
+  const width = Math.max(380, columns * gap + (narrow ? 24 : 56));
+  let y = 44;
   const points = {};
+  const frames = [];
+  const starts = new Map();
+  const ends = new Set();
+  for (const section of sections) {
+    const list = section.children.filter(child => child.landmark);
+    if (!list.length) continue;
+    starts.set(list[0].id, section);
+    ends.add(list.at(-1).id);
+  }
+  const parents = new Map(nodes.map(node => [node.id, []]));
+  for (const [from, targets] of next) for (const id of targets) parents.get(id).push(from);
+  const center = node => {
+    const xs = parents.get(node.id).map(id => points[id]?.x).filter(x => x !== undefined);
+    return xs.length ? xs.reduce((sum, x) => sum + x, 0) / xs.length : width / 2;
+  };
   for (const [, row] of [...rows].sort(([a], [b]) => a - b)) {
-    for (let offset = 0; offset < row.length; offset += 5) {
-      const chunk = row.slice(offset, offset + 5);
+    row.sort((a, b) => center(a) - center(b));
+    for (let offset = 0; offset < row.length; offset += maxColumns) {
+      const chunk = row.slice(offset, offset + maxColumns);
+      const section = starts.get(chunk[0].id);
+      if (section) {
+        frames.push({ section, firstId: chunk[0].id, top: y - 25 });
+        y += 61;
+      }
       chunk.forEach((node, column) => {
+        const height = raw ? (short ? 32 : 36) : node.kind === "attention" || node.kind === "input" ? 62 : 46;
         points[node.id] = {
-          x: width / 2 + (column - (chunk.length - 1) / 2) * 218,
-          y
+          x: width / 2 + (column - (chunk.length - 1) / 2) * gap,
+          y, height, raw, rowSize: chunk.length, width: raw ? gap - 18 : compact && (node.kind === "block" || node.kind === "embedding") ? 252 : 208
         };
       });
-      y += 116;
+      if (ends.has(chunk[0].id) && frames.length) {
+        frames.at(-1).bottom = y + 44;
+        y += 23;
+      }
+      y += raw ? (short ? 46 : 58) : compact && chunk[0].kind === "block" ? 58 : 78;
     }
   }
-  return {
-    points,
-    width,
-    height: Math.max(380, y + 35)
-  };
+  return { points, width, height: y + (raw ? 0 : 55), frames };
 }
 
 export function graphEdgePath(source, target, sourceHalfHeight = 40, targetHalfHeight = 40) {
   // Route skip connections beside the column, so they remain visible around nodes.
-  if (Math.abs(target.x - source.x) < 60 && target.y - source.y > 175) {
+  const delta = target.y - source.y;
+  if (source.width && (delta <= 0 || delta > (source.raw ? 80 : 150))) {
+    const direction = source.x >= target.x ? 1 : -1;
+    const start = source.x + direction * source.width / 2;
+    const route = start + direction * (source.raw ? 9 : 22);
+    const end = target.x + direction * target.width / 2;
+    // In a dense row, enter above the target to avoid running a horizontal
+    // line through the labels of its neighbours.
+    if (delta <= 0 || (target.rowSize > 1 && Math.abs(source.x - target.x) > source.width)) {
+      const port = target.y - targetHalfHeight;
+      return `M ${start} ${source.y} H ${route} V ${port - 8} H ${target.x} V ${port}`;
+    }
+    return `M ${start} ${source.y} H ${route - direction * 7} q ${direction * 7} 0 ${direction * 7} 7 V ${target.y - 7} q 0 7 ${-direction * 7} 7 H ${end}`;
+  }
+  if (!source.width && Math.abs(target.x - source.x) < 60 && delta > 175) {
     const route = source.x + 122 + Math.min(48, (target.y - source.y) / 116 * 6);
     return `M ${source.x + 90} ${source.y} H ${route - 8} Q ${route} ${source.y} ${route} ${source.y + 8} V ${target.y - 8} Q ${route} ${target.y} ${route - 8} ${target.y} H ${target.x + 90}`;
   }

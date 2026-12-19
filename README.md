@@ -10,7 +10,7 @@ ModelViz turns an ONNX file into an interactive graph. It parses the file in you
 
 ## Try it
 
-[Open ModelViz](https://modelviz.tsilva.eu/) with the included DistilGPT2 example. In **Split** view, select an architecture block. The matching ONNX operators light up, and the inspector shows tensor metadata and the evidence for the grouping.
+[Open ModelViz](https://modelviz.tsilva.eu/) to explore DistilGPT2 in **Architecture** view. Select a block, then choose **Split** to see its ONNX operators alongside it. Choose **Raw** to focus on the operators alone.
 
 Select an operator to trace it back to its block. To inspect your own model, open an ONNX file from disk or use the model browser.
 

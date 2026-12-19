@@ -173,3 +173,47 @@ test("residual paths route beside intermediate nodes and expanded nodes get exte
   assert.match(skip, /H 330$/);
   assert.match(graphEdgePath({ x: 240, y: 100 }, { x: 240, y: 216 }, 51, 51), /^M 240 151 C .*240 165$/);
 });
+
+test("shared constants stay close to the earliest consumer without moving below it", () => {
+  const nodes = [raw("constant", "Constant", [], ["weight"]), raw("input", "Input", [], ["x"]),
+    raw("a", "Relu", ["x"], ["a"]), raw("b", "Add", ["a", "weight"], ["b"]),
+    raw("c", "Mul", ["b", "weight"], ["y"])];
+  const { points } = layoutGraph(nodes, graph(nodes).edges, { raw: true });
+  assert.equal(points.constant.y, points.a.y);
+  assert.ok(points.input.y < points.constant.y && points.constant.y < points.b.y);
+  assert.ok(points.b.y < points.c.y);
+});
+
+test("cyclic group boundaries do not collapse downstream blocks into the first row", () => {
+  const nodes = ["input", "group", "helper", "block1", "block2"].map(id => ({ id }));
+  const edges = [["input", "group"], ["group", "helper"], ["helper", "group"], ["group", "block1"], ["block1", "block2"]]
+    .map(([from, to]) => ({ from, to }));
+  const { points } = layoutGraph(nodes, edges);
+  assert.ok(points.input.y < points.group.y);
+  assert.ok(points.group.y < points.block1.y && points.block1.y < points.block2.y);
+});
+
+test("DistilGPT2 overview preserves the full hierarchy, residual paths and exact attention trace", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { createDefaultModelView } = await import("../src/lib/defaultModel.js");
+  const { exampleHierarchy, overviewGraph } = await import("../src/lib/overview.js");
+  const view = createDefaultModelView(JSON.parse(await readFile(new URL("../public/models/distilgpt2-graph.json", import.meta.url))));
+  const index = createGraphIndex(view.rawNodes, view.tensors, view.initializers);
+  const roots = exampleHierarchy(createArchitectureGroups(view.rawNodes, view.model, index), index);
+  const leaves = flattenGroups(roots).filter(node => !node.children.length);
+  assert.deepEqual(leaves.flatMap(node => node.rawNodeIds).sort(), view.rawNodes.map(node => node.id).sort());
+  const blocks = roots.filter(node => node.kind === "block");
+  assert.equal(blocks.length, 6);
+  for (const block of blocks) {
+    const groups = visibleGroups(roots, new Set([block.id]));
+    const overview = overviewGraph(groups, deriveGroupEdges(groups, index));
+    const attention = overview.nodes.find(node => node.kind === "attention");
+    assert.equal(attention.rawNodeCount, 18);
+    assert.equal(attention.parameters.length, 4);
+    const add = overview.nodes.find(node => node.label === "Add");
+    assert.equal(overview.edges.filter(edge => edge.to === add.id).length, 2);
+    const layout = layoutGraph(overview.nodes, overview.edges, { compact: true, sections: [block] });
+    assert.equal(layout.frames.length, 1);
+    assert.ok(layout.frames[0].top < layout.points[attention.id].y && layout.frames[0].bottom > layout.points[add.id].y);
+  }
+});
