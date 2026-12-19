@@ -19,6 +19,11 @@ try {
   const markup = renderToString(createElement(App, { initialModelView }));
   const output = new URL("../dist/index.html", import.meta.url);
   let html = await readFile(output, "utf8");
+  const deployment = process.env.VERCEL_DEPLOYMENT_ID;
+  if (/^gha-[1-9]\d*-[1-9]\d*$/.test(deployment)) {
+    if (!html.includes("<html ")) throw new Error("Missing document root");
+    html = html.replace("<html ", `<html data-dpl-id="${deployment}" `);
+  }
   const placeholder = '<div id="root"></div>';
   if (!html.includes(placeholder)) throw new Error("Missing ModelViz prerender root");
 
