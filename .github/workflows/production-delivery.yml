@@ -45,7 +45,7 @@ jobs:
     steps:
       - name: Compare with the last confirmed promotion
         id: diff
-        uses: tsilva/.github/.github/actions/r2-prebuilt/changes@e71116ed5867caa6f424a642af8f25838f486767
+        uses: tsilva/.github/.github/actions/r2-prebuilt/changes@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
         with:
           docs-only: 'true'
       - name: Record intentional delivery skip
@@ -58,7 +58,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/production-sentry-upload.yml@03a526bd6370dc1ef5c9877401fc38fa42f57dc0
+    uses: tsilva/.github/.github/workflows/production-sentry-upload.yml@26219cba248efa0beeeac90f6384d8ce663d89b4
 
   checks:
     needs: changes
@@ -79,7 +79,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/production-ci-check.yml@0838d117e99dd59e0b4c6cf1764ddbb949bb0415
+    uses: tsilva/.github/.github/workflows/production-ci-check.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       verify-caller-boundaries: false
 
@@ -106,7 +106,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       operation: sync
 
@@ -117,7 +117,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/cache-contract.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
 
   publish:
     permissions:
@@ -137,7 +137,7 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))
-    uses: tsilva/.github/.github/workflows/modelviz.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/modelviz.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       stage-only: ${{ inputs.stage_prebuilt == true }}
 
@@ -147,4 +147,4 @@ jobs:
     permissions:
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
