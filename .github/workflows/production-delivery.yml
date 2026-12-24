@@ -137,7 +137,7 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))
-    uses: tsilva/.github/.github/workflows/modelviz.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
+    uses: tsilva/.github/.github/workflows/modelviz.yml@1f0d2cb9dfc3910f73a2607d6ccdfaf5d2f6839a
     with:
       stage-only: ${{ inputs.stage_prebuilt == true }}
 
