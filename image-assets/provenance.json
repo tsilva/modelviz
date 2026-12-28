@@ -17,10 +17,18 @@
       "evidence": "Codex native ImageGen output for the text-free Graph Lens icon. Web icon exports remove the chroma key."
     },
     {
-      "path": "public/brand/sources/social-source.png",
+      "path": "image-assets/sources/brand/social-source.png",
       "sha256": "6d7300180c1041d39c36844faef45f02d0e14d8d23ae9ae34740b99835e0d36f",
       "generatedAt": "2026-11-03T16:21:29Z",
       "evidence": "Codex native ImageGen output for the Graph Lens Open Graph graphic."
+    },
+    {
+      "path": "image-assets/sources/brand/icon-source.png",
+      "sha256": "cda1701e75f0c312b3a66b0d6cfc4c253b08dd08c48fd395d769af3c77fa46a2"
+    },
+    {
+      "path": "image-assets/sources/brand/logo-source.png",
+      "sha256": "a91248ba50b09bad757fbcefe8101d4a749ad0720c3c2de70f1206c33ff369d7"
     }
   ],
   "exports": [
@@ -40,7 +48,7 @@
       "role": "social-preview",
       "path": "public/brand/web-seo/og-image-1200x630.png",
       "sha256": "140f998ed0ab1b2b4132c085d0eff7654854e76b317b3e8b77f4f39fe1069356",
-      "source": "public/brand/sources/social-source.png"
+      "source": "image-assets/sources/brand/social-source.png"
     }
   ]
 }

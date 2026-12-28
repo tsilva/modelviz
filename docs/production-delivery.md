@@ -66,3 +66,11 @@ with the previous successful automatic run. Changes confined to Markdown under
 The check considers both names of a renamed file. Mixed changes, missing history,
 divergent commits and comparisons of 300 or more files follow normal delivery.
 Manual and secret-change dispatches still require successful CI and bypass this filter.
+
+## Brand artwork
+
+Keep the original brand PNGs in `image-assets/sources/brand/` and their SHA-256 hashes in
+`image-assets/provenance.json`. Verify those hashes before regenerating exports.
+Keep only the browser exports and supporting metadata in `public/brand/`.
+After deployment, check that Vercel Resources lists the generated icons and
+social image and contains no PNGs under `/brand/sources/`.
