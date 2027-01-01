@@ -8,7 +8,7 @@ blockExoticSubdeps: true
 overrides:
   source-map-js: 1.2.2
   '@sentry/bundler-plugins@10.69.0>glob': 14.0.6
-  '@sentry/bundler-plugins@11.10.0>glob': 14.0.6
-  'glob@14.0.6>minimatch': 11.0.10
-  'glob@14.0.6>path-scurry': 3.0.0
-  'minimatch@11.0.10>@isaacs/nonrecursive-glob-match': 1.1.0
+  '@sentry/bundler-plugins@11.10.0>glob': 15.0.20
+  'glob@15.0.20>minimatch': 11.0.31
+  'glob@15.0.20>path-scurry': 4.1.8
+  'minimatch@11.0.31>@isaacs/nonrecursive-glob-match': 1.1.14

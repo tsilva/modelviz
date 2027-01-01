@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /transformer/
+Disallow: /lm_head/
 
 Sitemap: https://modelviz.tsilva.eu/sitemap.xml

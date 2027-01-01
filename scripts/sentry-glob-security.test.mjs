@@ -20,11 +20,11 @@ const globRequire = createRequire(sentryRequire.resolve("glob"));
 const { Minimatch, minimatch } = globRequire("minimatch");
 
 test("Sentry resolves the reviewed glob dependency graph", () => {
-  assert.equal(sentryRequire("glob/package.json").version, "14.0.6");
-  assert.equal(globRequire("minimatch/package.json").version, "11.0.10");
-  assert.equal(globRequire("path-scurry/package.json").version, "3.0.0");
+  assert.equal(sentryRequire("glob/package.json").version, "15.0.20");
+  assert.equal(globRequire("minimatch/package.json").version, "11.0.31");
+  assert.equal(globRequire("path-scurry/package.json").version, "4.1.8");
   const matcherRequire = createRequire(globRequire.resolve("minimatch"));
-  assert.equal(matcherRequire("@isaacs/nonrecursive-glob-match/package.json").version, "1.1.0");
+  assert.equal(matcherRequire("@isaacs/nonrecursive-glob-match/package.json").version, "1.1.14");
 });
 
 test("Sentry preserves asset, source-map deletion, and exclusion selection offline", async () => {
@@ -83,7 +83,7 @@ test("Minimatch handles adversarial wildcard and extglob nonmatches in bounded t
   assert.equal(minimatch(".private.js", "*.js"), false);
 });
 
-for (const api of ["glob", "globStream"]) {
+for (const api of ["glob", "globIterate"]) {
   test(`${api} stops directory reads after cancellation`, async () => {
     const cwd = await mkdtemp(join(tmpdir(), "modelviz-glob-abort-"));
     try {
@@ -106,7 +106,7 @@ for (const api of ["glob", "globStream"]) {
       };
       const options = { cwd, fs: instrumentedFs, signal: controller.signal, nodir: true };
       const walk = api === "glob" ? glob.glob("**/*.js", options) : (async () => {
-        for await (const file of glob.globStream("**/*.js", options)) assert.ok(file);
+        for await (const file of glob.globIterate("**/*.js", options)) assert.ok(file);
       })();
       await assert.rejects(walk, error => error === reason);
       await delay(100); // Include work that a broken walker schedules after rejection.

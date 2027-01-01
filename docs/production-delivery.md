@@ -32,6 +32,12 @@ Vite bundles, selected brand files and fallback DistilGPT2 graph go to R2 at
 Browser-selected models stay local. Keep the same-origin icon and graph paths
 available for older clients. The homepage sends a preconnect Link for Early Hints.
 
+The embedded graph uses JSON escapes for leading slashes so crawlers do not
+mistake node identifiers for links. Keep the two graph prefixes in `robots.txt`
+for already discovered URLs. After promotion check the public crawler rules,
+parse the inline snapshot and compare it with the original default graph.
+The published graph file and application routes stay unchanged.
+
 Cloudflare can cache anonymous HTML at `/` for 24 hours. Browsers revalidate.
 Requests with cookies, authorization, query strings or ranges bypass the page
 cache. The release probe warms the old version and checks the new release ID,

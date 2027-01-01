@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
+import { graphSnapshot } from "./graph-snapshot.mjs";
 import { createDefaultModelView, DEFAULT_MODEL } from "../src/lib/defaultModel.js";
 
 const renderer = await createServer({
@@ -36,7 +37,7 @@ try {
     }
   }
 
-  const snapshot = graph.replaceAll("<", "\\u003c");
+  const snapshot = graphSnapshot(graph);
   await writeFile(output, html.replace(placeholder, () =>
     `<div id="root">${markup}</div><script type="application/json" id="default-model-graph">${snapshot}</script>`
   ));
