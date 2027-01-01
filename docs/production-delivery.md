@@ -29,8 +29,9 @@ Production delivery classifies public settings through the pinned `configNames` 
 The prerendered homepage keeps its inline graph for first paint. Only the sealed
 Vite bundles, selected brand files and fallback DistilGPT2 graph go to R2 at
 `assets-modelviz.tsilva.eu`. Their digest URLs are immutable for one year.
-Browser-selected models stay local. Keep the same-origin icon and graph paths
-available for older clients. The homepage sends a preconnect Link for Early Hints.
+Browser-selected models stay local. Keep the six original graph and image paths available through exact 307
+redirects to verified immutable copies. After promotion check the destination,
+content type and digest for each path. The homepage sends a preconnect Link for Early Hints.
 
 The embedded graph uses JSON escapes for leading slashes so crawlers do not
 mistake node identifiers for links. Keep the two graph prefixes in `robots.txt`

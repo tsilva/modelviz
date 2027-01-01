@@ -45,7 +45,7 @@ jobs:
     steps:
       - name: Compare with the last confirmed promotion
         id: diff
-        uses: tsilva/.github/.github/actions/r2-prebuilt/changes@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
+        uses: tsilva/.github/.github/actions/r2-prebuilt/changes@5f2a5338a36d1bbe3b7f60af10b939336aa99f0d
         with:
           docs-only: 'true'
       - name: Record intentional delivery skip
@@ -79,7 +79,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/production-ci-check.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
+    uses: tsilva/.github/.github/workflows/production-ci-check.yml@5f2a5338a36d1bbe3b7f60af10b939336aa99f0d
     with:
       verify-caller-boundaries: false
 
@@ -106,7 +106,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@5f2a5338a36d1bbe3b7f60af10b939336aa99f0d
     with:
       operation: sync
 
@@ -117,7 +117,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/cache-contract.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@5f2a5338a36d1bbe3b7f60af10b939336aa99f0d
 
   publish:
     permissions:
@@ -137,7 +137,7 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))
-    uses: tsilva/.github/.github/workflows/modelviz.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
+    uses: tsilva/.github/.github/workflows/modelviz.yml@5f2a5338a36d1bbe3b7f60af10b939336aa99f0d
     with:
       stage-only: ${{ inputs.stage_prebuilt == true }}
 
@@ -147,4 +147,4 @@ jobs:
     permissions:
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@5f2a5338a36d1bbe3b7f60af10b939336aa99f0d
